@@ -67,10 +67,13 @@
               <input type="hidden" id="movieId" />
               <label class="field"><span>Movie title</span><input id="movieTitle" name="title" maxlength="160" placeholder="e.g. The Grand Adventure" required /></label>
               <label class="field link-field"><span>Video destination URL</span><input id="movieUrl" name="url" type="url" placeholder="https://…" required /></label>
+              <label class="field poster-field"><span>Video poster image URL</span><input id="moviePoster" name="poster" type="url" placeholder="https://… (optional)" /></label>
+              <label class="field"><span>Quality</span><select id="movieQuality" name="quality"><option value="">Choose quality</option><option>360p</option><option>480p</option><option>720p</option><option>1080p</option><option>1440p</option><option>2160p / 4K</option></select></label>
+              <label class="field"><span>Language</span><input id="movieLanguage" name="language" maxlength="80" placeholder="e.g. Hindi, English" /></label>
               <button class="primary-button" id="saveMovie" type="submit"><span>＋</span> Add movie</button>
               <button class="cancel-button" id="cancelEdit" type="button" hidden>Cancel</button>
             </form>
-            <p class="form-note">Add the title and the destination link. Visitors will open the link in a new tab.</p>
+            <p class="form-note">Add a poster image URL, quality, and language to help visitors choose. Visitors open the destination in a new tab.</p>
           </div>
 
           <div class="results-row"><p id="resultsLabel">All movies</p><span class="results-rule"></span><span class="sort-label">LATEST ADDED <span>↓</span></span></div>

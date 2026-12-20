@@ -5,6 +5,7 @@
   const els = {
     count: $("#libraryCount"), trigger: $("#adminTrigger"), triggerLabel: $("#adminTriggerLabel"), signOut: $("#signOut"),
     panel: $("#adminPanel"), form: $("#movieForm"), id: $("#movieId"), title: $("#movieTitle"), url: $("#movieUrl"),
+    poster: $("#moviePoster"), quality: $("#movieQuality"), language: $("#movieLanguage"),
     formHeading: $("#formHeading"), save: $("#saveMovie"), cancel: $("#cancelEdit"), grid: $("#movieGrid"), empty: $("#emptyState"),
     emptyTitle: $("#emptyTitle"), emptyText: $("#emptyText"), error: $("#loadError"), search: $("#searchInput"), results: $("#resultsLabel"),
     dialog: $("#loginDialog"), loginForm: $("#loginForm"), loginFields: $("#loginFields"), loginSetup: $("#loginSetup"), email: $("#loginEmail"), password: $("#loginPassword"), loginError: $("#loginError"), loginSubmit: $("#loginSubmit"), toast: $("#toast")
@@ -50,13 +51,23 @@
       cover.className = "movie-cover";
       cover.innerHTML = '<div class="cover-grain"></div><span class="cover-index"></span><span class="cover-play" aria-hidden="true">▶</span><span class="cover-tag">INSHOT<br>MOVIES</span>';
       cover.querySelector(".cover-index").textContent = String(links.indexOf(item) + 1).padStart(2, "0");
+      if (item.posterUrl) {
+        const poster = document.createElement("img");
+        poster.className = "movie-poster-image";
+        poster.src = item.posterUrl;
+        poster.alt = item.title + " poster";
+        poster.loading = "lazy";
+        poster.addEventListener("error", () => poster.remove(), { once: true });
+        cover.classList.add("has-poster");
+        cover.prepend(poster);
+      }
       const details = document.createElement("div");
       details.className = "movie-details";
       const heading = document.createElement("h3");
       heading.textContent = item.title;
       const meta = document.createElement("span");
       meta.className = "movie-meta";
-      meta.textContent = "FEATURED TITLE";
+      meta.textContent = [item.quality, item.language].filter(Boolean).join(" · ") || "FEATURED TITLE";
       const footer = document.createElement("div");
       footer.className = "movie-card-footer";
       const open = document.createElement("a");
@@ -90,12 +101,12 @@
       const all = [];
       const pageSize = 500;
       for (let from = 0; ; from += pageSize) {
-        const { data, error } = await db.from("movies").select("id,title,url,created_at").order("created_at", { ascending: false }).range(from, from + pageSize - 1);
+        const { data, error } = await db.from("movies").select("id,title,url,poster_url,quality,language,created_at").order("created_at", { ascending: false }).range(from, from + pageSize - 1);
         if (error) throw error;
         all.push(...data);
         if (data.length < pageSize) break;
       }
-      links = all.map((row) => ({ id: row.id, title: row.title, url: safeHttpUrl(row.url), createdAt: row.created_at })).filter((row) => row.url);
+      links = all.map((row) => ({ id: row.id, title: row.title, url: safeHttpUrl(row.url), posterUrl: safeHttpUrl(row.poster_url), quality: row.quality || "", language: row.language || "", createdAt: row.created_at })).filter((row) => row.url);
       render();
     } catch (error) {
       els.error.textContent = `Couldn't load the movie collection. ${error.message || "Check the Supabase setup and connection."}`;
@@ -123,6 +134,7 @@
 
   function startEdit(item) {
     els.id.value = item.id; els.title.value = item.title; els.url.value = item.url;
+    els.poster.value = item.posterUrl || ""; els.quality.value = item.quality || ""; els.language.value = item.language || "";
     els.formHeading.textContent = "Edit movie"; els.save.innerHTML = "Save changes <span>→</span>"; els.cancel.hidden = false;
     els.title.focus(); els.panel.scrollIntoView({ behavior: "smooth", block: "center" });
   }
@@ -168,9 +180,15 @@
     const title = els.title.value.trim();
     const url = safeHttpUrl(els.url.value.trim());
     if (!title || !url) return showToast("Enter a title and a valid http or https link.", true);
+    const posterValue = els.poster.value.trim();
+    const posterUrl = posterValue ? safeHttpUrl(posterValue) : null;
+    if (posterValue && !posterUrl) return showToast("Enter a valid http or https poster image URL.", true);
+    const quality = els.quality.value;
+    const language = els.language.value.trim();
     els.save.disabled = true;
     const id = els.id.value;
-    const query = id ? db.from("movies").update({ title, url }).eq("id", id) : db.from("movies").insert({ title, url });
+    const movie = { title, url, poster_url: posterUrl, quality: quality || null, language: language || null };
+    const query = id ? db.from("movies").update(movie).eq("id", id) : db.from("movies").insert(movie);
     const { error } = await query;
     els.save.disabled = false;
     if (error) return showToast(`Couldn't save the movie. ${error.message}`, true);
