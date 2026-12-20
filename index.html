@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#faf8f6" />
+    <meta name="description" content="Find your next movie night with InShot Movies." />
+    <link rel="canonical" href="https://shivanandsharma189-bit.github.io/" />
+    <title>InShot Movies — your next movie night</title>
+    <link rel="icon" type="image/png" href="./inshot-movies-logo.png" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./config.js"></script>
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <div class="site-shell">
+      <header class="topbar">
+        <a class="brand" href="#top" aria-label="InShot Movies home">
+          <img src="./inshot-movies-logo.png" alt="InShot Movies logo" />
+          <span>InShot <b>Movies</b></span>
+        </a>
+        <div class="top-actions">
+          <span class="library-count" id="libraryCount">0 titles</span>
+          <button class="admin-trigger" id="adminTrigger" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.6 2.9 8.4 7 10 4.1-1.6 7-5.4 7-10V6l-7-3Zm0 4a3 3 0 0 1 3 3v1h1v5H8v-5h1v-1a3 3 0 0 1 3-3Zm-1 4h2v-1a1 1 0 0 0-2 0v1Z"/></svg>
+            <span id="adminTriggerLabel">Admin sign in</span>
+          </button>
+          <button class="sign-out" id="signOut" type="button" hidden>Sign out</button>
+        </div>
+      </header>
+
+      <main id="top">
+        <section class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR MOVIE NIGHT STARTS HERE</div>
+            <h1>Big screen stories.<br /><span>One easy place.</span></h1>
+            <p>Browse the collection and head straight to the video destination.</p>
+            <a class="browse-button" href="#collection">Explore the collection <span aria-hidden="true">↓</span></a>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="glow glow-one"></div><div class="glow glow-two"></div>
+            <div class="poster-stack poster-back"><span>THE<br />NEXT<br />SCENE</span></div>
+            <div class="poster-stack poster-front"><div class="poster-play">▶</div><span>PRESS<br />PLAY</span><small>INSHOT ORIGINALS</small></div>
+            <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+            <div class="spark spark-a">✦</div><div class="spark spark-b">✦</div>
+          </div>
+          <div class="hero-foot"><span>CURATED FOR YOUR WATCHLIST</span><span class="foot-line"></span><span>01 / THE COLLECTION</span></div>
+        </section>
+
+        <section class="collection" id="collection">
+          <div class="section-heading">
+            <div>
+              <div class="section-kicker">THE LIBRARY</div>
+              <h2>Find your <em>next watch.</em></h2>
+            </div>
+            <label class="search-box">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.5"></circle><path d="m16 16 4 4"></path></svg>
+              <input id="searchInput" type="search" placeholder="Search movies..." autocomplete="off" aria-label="Search movies" />
+              <kbd>⌘ K</kbd>
+            </label>
+          </div>
+
+          <div id="adminPanel" class="admin-panel" hidden>
+            <div class="admin-panel-heading"><div><div class="section-kicker">ADMIN WORKSPACE</div><h3 id="formHeading">Add a movie</h3></div><span class="admin-badge"><i></i> Signed in</span></div>
+            <form id="movieForm" class="movie-form">
+              <input type="hidden" id="movieId" />
+              <label class="field"><span>Movie title</span><input id="movieTitle" name="title" maxlength="160" placeholder="e.g. The Grand Adventure" required /></label>
+              <label class="field link-field"><span>Video destination URL</span><input id="movieUrl" name="url" type="url" placeholder="https://…" required /></label>
+              <button class="primary-button" id="saveMovie" type="submit"><span>＋</span> Add movie</button>
+              <button class="cancel-button" id="cancelEdit" type="button" hidden>Cancel</button>
+            </form>
+            <p class="form-note">Add the title and the destination link. Visitors will open the link in a new tab.</p>
+          </div>
+
+          <div class="results-row"><p id="resultsLabel">All movies</p><span class="results-rule"></span><span class="sort-label">LATEST ADDED <span>↓</span></span></div>
+          <div id="movieGrid" class="movie-grid" aria-live="polite"></div>
+          <div id="emptyState" class="empty-state" hidden>
+            <div class="empty-icon">✳</div><h3 id="emptyTitle">Your next favorite is out there.</h3><p id="emptyText">The collection is waiting for its first title. Check back soon.</p>
+          </div>
+          <div id="loadError" class="load-error" hidden></div>
+        </section>
+      </main>
+      <footer class="footer"><a class="footer-brand" href="#top">InShot <b>Movies</b></a><span>MAKE ROOM FOR A GOOD STORY.</span><span>© <span id="year"></span> INSHOT MOVIES</span></footer>
+    </div>
+
+    <dialog id="loginDialog" class="login-dialog">
+      <form id="loginForm" method="dialog" class="login-card">
+        <button class="dialog-close" id="closeDialog" type="button" aria-label="Close">×</button>
+        <div class="login-mark"><img src="./inshot-movies-logo.png" alt="" /></div>
+        <div class="section-kicker">PRIVATE ACCESS</div>
+        <h2>Welcome back.</h2>
+        <p class="login-subtitle">Sign in to manage the movie collection.</p>
+        <div id="loginFields">
+          <label class="field"><span>Admin email</span><input id="loginEmail" type="email" autocomplete="username" placeholder="you@example.com" required /></label>
+          <label class="field"><span>Password</span><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required /></label>
+        </div>
+        <div id="loginSetup" class="login-setup" hidden>
+          <strong>One setup step remains</strong>
+          <p>Connect the movie library to Supabase to enable secure admin sign-in and shared updates.</p>
+          <a href="./README.md">Open the setup guide <span aria-hidden="true">↗</span></a>
+        </div>
+        <p id="loginError" class="login-error" role="alert" hidden></p>
+        <button class="primary-button login-submit" id="loginSubmit" type="submit">Sign in <span>→</span></button>
+        <p class="login-footnote">Admin access is checked securely by the connected database.</p>
+      </form>
+    </dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
