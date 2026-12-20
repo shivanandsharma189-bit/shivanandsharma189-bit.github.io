@@ -5,5 +5,5 @@ window.INSHOT_CONFIG = {
   supabaseAnonKey: "sb_publishable_1G9MAJmz18p00cHIAZJgfQ_H1oa43iH",
   adminEmail: "shivanandsharma189@gmail.com",
   // Set true only after setup.sql has been applied to this Supabase project.
-  databaseReady: false
+  databaseReady: true
 };
